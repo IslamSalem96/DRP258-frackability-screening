@@ -1,0 +1,7 @@
+{
+  "total_time_s": 96.01988649368286,
+  "peak_memory_mb": 726.22265625,
+  "cpu_cores": 1,
+  "platform": "Linux-6.18.5-x86_64-with-glibc2.39",
+  "python_version": "3.12.3"
+}
