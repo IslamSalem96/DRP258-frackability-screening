@@ -18,7 +18,8 @@ DRP258-frackability-screening/
 │   ├── 01_train_evaluate.py        # Loads DRP-258, reconstructs SMART, EFS1 spatial-block CV (bagged + HistGB)
 │   ├── 02_transfer_confusion.py    # EFS1->EFS2 strict transfer + confusion matrix figure
 │   ├── 03_make_figures.py          # Generates the manuscript figures from cached pipeline outputs
-│   └── 04_make_spatial_maps.py     # Generates spatial mineral / BIcal / FSS maps
+│   ├── 04_make_spatial_maps.py     # Generates spatial mineral / BIcal / FSS maps
+│   └── 05_fss_monte_carlo.py       # Brittle-fabric connectivity Cb + Monte Carlo FSS propagation
 ├── matlab/                # Original MATLAB SMART script from the DRP-258 dataset
 │   └── DataRead_EFS1_Peters_etal_2020.m
 ├── results/               # JSON outputs of pipeline runs

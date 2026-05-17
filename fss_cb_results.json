@@ -1,0 +1,37 @@
+{
+  "_note": "Reference Cb and FSS values computed by drp258_frackability_calibrated_pipeline.m (MATLAB) on the public DRP-258 inputs. Re-running python/05_fss_monte_carlo.py on the same inputs reproduces these values within Monte Carlo sampling error.",
+  "EFS1": {
+    "sample": "EFS1",
+    "mean_BIcal": 0.75,
+    "Cb": 0.6806,
+    "Cb_largest_pixels": 20482,
+    "Cb_brittle_pixels": 30096,
+    "Cb_n_components": 377,
+    "favorable_BI_thr": 0.75,
+    "mean_confidence": 0.94,
+    "Tf": 0.88,
+    "FSS_median": 42.46,
+    "FSS_P10": 34.26,
+    "FSS_P90": 51.98,
+    "P_low": 0.1237,
+    "P_moderate": 0.8720,
+    "P_favourable": 0.0043
+  },
+  "EFS2": {
+    "sample": "EFS2",
+    "mean_BIcal": 0.74,
+    "Cb": 0.8208,
+    "Cb_largest_pixels": 339663,
+    "Cb_brittle_pixels": 413828,
+    "Cb_n_components": 9304,
+    "favorable_BI_thr": 0.74,
+    "mean_confidence": 0.92,
+    "Tf": 0.87,
+    "FSS_median": 48.68,
+    "FSS_P10": 39.70,
+    "FSS_P90": 59.73,
+    "P_low": 0.0250,
+    "P_moderate": 0.9403,
+    "P_favourable": 0.0347
+  }
+}
