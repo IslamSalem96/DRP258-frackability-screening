@@ -4,7 +4,7 @@ An uncertainty-aware digital-rock workflow for mineralogy-based frackability scr
 
 This repository accompanies the manuscript:
 
-> Salem, I. (2026). *An uncertainty-aware digital-rock workflow for mineralogy-based frackability screening of Eagle Ford shale: spatial-block domain-shift evaluation and Monte Carlo score propagation.* Submitted to Applied Computing & Geosciences.
+> Salem, I. (2026). *An uncertainty-aware digital-rock workflow for mineralogy-based frackability screening of Eagle Ford shale: spatial-block domain-shift evaluation and Monte Carlo score propagation.
 
 The workflow takes raw micro-XRF elemental maps of two Eagle Ford samples (EFS1 and EFS2) from DRP-258, trains a pixel-wise classifier on operational SMART mineral labels, evaluates strict cross-sample transfer with spatial-block validation, and propagates parameter uncertainty into a Frackability Screening Score (FSS).
 
