@@ -1,135 +1,150 @@
-# DRP-258 Frackability Screening
+# DRP-258 frackability screening
 
-An uncertainty-aware digital-rock workflow for mineralogy-based frackability
-screening of Eagle Ford shale, demonstrated on the public DRP-258 dataset.
+Code and provenance artifacts for the manuscript *An uncertainty-aware
+digital-rock workflow for mineralogy-based frackability screening of Eagle
+Ford shale: spatial-block domain-shift evaluation and Monte Carlo score
+propagation* (under review).
 
-Accompanies the manuscript (under review, *Applied Computing and Geosciences*):
-> Salem, I. (2026). *An uncertainty-aware digital-rock workflow for mineralogy-based
-> frackability screening of Eagle Ford shale: spatial-block domain-shift evaluation
-> and Monte Carlo score propagation.*
+This repository documents two analysis lineages. They are intentionally kept
+separate because the submitted manuscript combines archived MATLAB-era
+quantities with later Python strict-transfer results.
 
----
+## Result lineage
 
-## Two analysis lineages (read this first)
+| Quantity | Manuscript value | Source lineage | Reproducibility status |
+|---|---:|---|---|
+| EFS1 spatial-block macro-F1 | 0.922 | MATLAB-era | Historical reported value; exact raw result table was not archived. The Python implementation gives 0.9807. |
+| EFS1 brittle-group F1 | 0.995 | MATLAB | Archived in `legacy_matlab_outputs/table_2_brittle_group_validation.csv` (0.99487). |
+| EFS2 strict-transfer macro-F1 | 0.715 | Python | Recomputed by `python/02_transfer_confusion.py` (0.71515). |
+| Calcite → Quartz confusion | 55% | Python | Recomputed by the same script (0.55035 of the Calcite row). |
+| EFS2 brittle-group F1 | 0.993 | MATLAB | Archived full-field result (0.99337). The Python random-subset result is 0.99791. |
+| EFS2 BIcal correlation | 0.970 | MATLAB | Archived in `table_3_calibrated_BI_validation.csv` (0.96954). |
+| Calibration curve | 0.651 at 0%; 0.808 at 10% | MATLAB | Archived in `table_4_domain_adaptation.csv`. |
+| FSS medians | 42.5 / 48.7 | MATLAB | Archived in `table_5_FSS_uncertainty.csv`; not reproduced by the non-equivalent Python K/S-proxy sensitivity. |
 
-This study was produced with **two complementary pipelines**, and the manuscript
-reports numbers from **both**. This repository keeps them clearly separated so that
-every manuscript value can be traced to the exact code and output that produced it.
+See `results/provenance_manifest.csv` and `AUDIT_RECONCILIATION.md` for the
+claim-level reconciliation. The archived files are preserved as evidence; they
+are not relabelled as fresh Python outputs.
 
-| Manuscript quantity | Value | Lineage | Produced by | Archived output |
-|---|---|---|---|---|
-| EFS1 spatial-block macro-F1 | 0.922 | MATLAB | `matlab/drp258_frackability_calibrated_pipeline.m` | `legacy_matlab_outputs/final_integrated_results_summary.csv` |
-| EFS1 brittle-group F1 | 0.995 | MATLAB | same | `legacy_matlab_outputs/table_2_brittle_group_validation.csv` (0.99487) |
-| EFS2 strict-transfer brittle-group F1 | 0.993 | MATLAB | same | `legacy_matlab_outputs/table_2_brittle_group_validation.csv` (0.99337) |
-| EFS2 BIcal correlation | 0.970 | MATLAB | same | `legacy_matlab_outputs/table_3_calibrated_BI_validation.csv` |
-| Calibration curve (0.651 → 0.808) | — | MATLAB | same | `legacy_matlab_outputs/table_4_domain_adaptation.csv` |
-| FSS medians (42.5 / 48.7), Cb | — | MATLAB | same | `legacy_matlab_outputs/table_5_FSS_uncertainty.csv`, `table_6_brittle_connectivity.csv` |
-| EFS2 strict-transfer macro-F1 | 0.715 | Python | `python/02_transfer_confusion.py` | `results/transfer_results.json` |
-| 55% Calcite→Quartz confusion | 55.0% | Python | `python/02_transfer_confusion.py` | `results/transfer_results.json` |
-| EFS2 HistGB comparator (0.726) | 0.726 | Python | same | `results/transfer_results.json` |
+## Python quick start
 
-**Why two brittle-F1 numbers exist.** The MATLAB pipeline evaluates over *all valid
-EFS2 pixels* (full field) and reports brittle F1 = 0.9934 → **0.993** (the manuscript
-value). The Python pipeline evaluates over a *200,000-pixel random subset* and reports
-0.998. These are different evaluation populations of the same underlying effect, not a
-contradiction. The manuscript uses the MATLAB full-field value (0.993); the Python
-subset value (0.998) is documented in `results/transfer_results.json` and
-`AUDIT_RECONCILIATION.md`.
-
----
-
-## Reproducing the Python-lineage results (runnable end-to-end)
-
-Requires Python 3.10+ and the DRP-258 data (see *Data* below).
+Python 3.10+ is recommended.
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 
-# optional: point at your data / output locations (defaults are repo-relative)
-export DRP258_DATA=/path/to/DRP-258      # default: ./data/DRP-258
-export DRP258_OUT=/path/to/results        # default: ./results
+export DRP258_DATA=/path/to/DRP-258
+# Optional; defaults shown:
+export DRP258_OUT="$PWD/results"
+export DRP258_FIGURES="$PWD/figures"
 
-python python/01_train_evaluate.py       # EFS1 spatial-block CV -> results/efs1_cv_results.json
-python python/02_transfer_confusion.py   # EFS1->EFS2 strict transfer -> results/transfer_results.json
-python python/04_make_spatial_maps.py    # spatial mineral / BIcal / confidence maps
-python python/05_fss_monte_carlo.py      # Cb + Monte Carlo FSS -> results/fss_cb_results.json
-python python/03_make_figures.py         # figures, reading results/ and legacy_matlab_outputs/
+python python/01_train_evaluate.py
+python python/02_transfer_confusion.py
+python python/compute_grouped_metrics.py
+python python/04_make_spatial_maps.py
+python python/05_fss_monte_carlo.py
+python python/03_make_figures.py
+
+python python/test_bical_invariance.py
 ```
 
-Prevalence-aware grouped metrics and the invariance test:
+The repair branch was clean-run against the public DRP-258 `.mat` inputs on
+14 July 2026. The exact commands, environment, and observed values are recorded
+in `VALIDATION_REPORT.md`. The large prediction arrays generated by step 04 are
+ignored by git.
 
-```bash
-python python/compute_grouped_metrics.py   # all-brittle baseline, balanced acc, MCC, etc.
-python python/test_bical_invariance.py     # proves BIcal invariant to quartz<->calcite swap
-```
+### What each Python stage does
 
-## Reproducing the MATLAB-lineage results
-
-Requires MATLAB R2024a+ with Statistics and Machine Learning Toolbox, plus the
-DRP-258 data and the external Eagle Ford calibration sources.
-
-```matlab
-% from the matlab/ directory
-RUN_ME_FIRST     % calls drp258_frackability_calibrated_pipeline.m
-```
-
-The MATLAB pipeline regenerates the EFS1/brittle/calibration/FSS/Cb outputs archived
-under `legacy_matlab_outputs/`. MATLAB was NOT re-run when preparing this repository
-release; the archived CSVs are the outputs from the original run and are the source of
-the manuscript's MATLAB-lineage numbers.
-
----
-
-## Important reproducibility notes
-
-- **The EFS2 200k evaluation subset is a *random* subsample** (`02_transfer_confusion.py`,
-  `rng.choice(..., replace=False)`, seed 519), **not class-balanced.** Only the EFS1
-  *training* set uses balanced subsampling. Earlier documentation describing the
-  evaluation subset as "balanced" was inaccurate and is corrected here.
-- **Figures read values from output files**, not from hardcoded literals. `03_make_figures.py`
-  loads MATLAB-lineage numbers from `legacy_matlab_outputs/*.csv` and Python-lineage
-  numbers from `results/*.json`.
-- **The 32-ROI manual audit** (8 reliable / 14 mixed / 10 ambiguous / 0 mismatch) is
-  documented at the record level in `legacy_matlab_outputs/manual_roi_audit_completed.csv`
-  (32 ROIs, 16 per sample, each with audit label, reasoning summary, and judgment
-  confidence). The totals reproduce the manuscript's 8/14/10/0 exactly. Per-ROI pixel
-  coordinates are not included; the audit is a manual expert judgement, not an
-  algorithmic output, so it is provided as a documented record rather than as
-  regenerable code.
-- **Brittle-group F1 and BIcal are structurally insensitive to quartz↔calcite exchange**
-  (`test_bical_invariance.py`). Preserved brittle F1 under transfer therefore reflects
-  metric coarseness at ~98% brittle prevalence, not demonstrated classifier robustness.
-  See `compute_grouped_metrics.py` for prevalence-aware metrics (all-brittle baseline
-  F1 ≈ 0.992; model balanced accuracy ≈ 0.97; MCC ≈ 0.88).
-
-See `AUDIT_RECONCILIATION.md` for the full per-claim provenance audit.
+- `01_train_evaluate.py` runs the Python EFS1 four-fold spatial-block CV. It
+  does **not** reproduce the manuscript's historical 0.922 MATLAB-era value.
+- `02_transfer_confusion.py` independently retrains deterministic models on a
+  class-balanced EFS1 training subset, then evaluates a seeded random (not
+  class-balanced) 200,000-pixel EFS2 subset.
+- `compute_grouped_metrics.py` reports the all-brittle baseline, balanced
+  accuracy, MCC, sensitivity, and specificity from the transfer confusion
+  matrix.
+- `04_make_spatial_maps.py` trains a separate full-EFS1 visualization model,
+  renders maps, and writes the NPZ arrays consumed by step 05. Its EFS1 map is
+  a full-model visualization, not a cross-validation prediction.
+- `05_fss_monte_carlo.py` is explicitly a **Python sensitivity analysis**. Its
+  K/S proxy calibration is not equivalent to the archived MATLAB FSS lineage,
+  so it writes `python_fss_cb_results.json` rather than overwriting the
+  manuscript reference.
+- `03_make_figures.py` renders provenance-backed summaries from the archived
+  MATLAB CSVs and the freshly generated Python transfer JSON. It does not embed
+  result arrays in plotting code.
 
 ## Data
 
-DRP-258 Eagle Ford dataset (not redistributed here):
-https://doi.org/10.17612/T3A6-6356 — place under `data/DRP-258/`.
+The public DRP-258 inputs are not redistributed. Download them from Digital
+Rocks Portal: <https://doi.org/10.17612/T3A6-6356>.
+
+Either set `DRP258_DATA` to the downloaded `DRP-258` directory or place it at
+`data/DRP-258/`. The scripts expect the portal's original directory names,
+including:
+
+```text
+Eagle Ford Shale 1 ('EFS1')/EFS1: Raw coupled µXRF-µXRD data/EFS1: Mineral Maps from SMART Mineral Mapper/Data_EFS1_input.mat
+Eagle Ford Shale 1 ('EFS1')/EFS1: Raw coupled µXRF-µXRD data/EFS1: Mineral Maps from SMART Mineral Mapper/Data_EFS1_trained_network.mat
+Eagle Ford Shale 2: ('EFS2')/EFS2: Raw µXRF data/EFS2: Mineral Maps from SMART Mineral Mapper/Data_EFS2_input.mat
+```
+
+## MATLAB lineage
+
+The original pipeline and entry point are under `matlab/`. They require MATLAB
+and the applicable toolboxes/data sources. MATLAB was not available during the
+July 2026 repair, so it was not re-executed. Its preserved output tables are in
+`legacy_matlab_outputs/` and are labelled archival throughout.
+
+## Interpretation cautions
+
+- EFS2 is approximately 98% brittle under the SMART grouping. The all-brittle
+  predictor therefore has F1 near 0.992. A high grouped F1 alone is not evidence
+  of robust mineral discrimination; use balanced accuracy and MCC alongside it.
+- BIcal uses quartz and calcite through their sum and is algebraically invariant
+  to quartz–calcite exchange. `test_bical_invariance.py` exercises the same
+  production function used by the map pipeline.
+- The powder-XRD table retains the neutral source field `Percent`; the available
+  archive does not resolve whether the original report intended weight or mole
+  percent.
+- The supplied metadata was insufficient to settle whether EFS1 and EFS2 are
+  separate specimens or two fields from one specimen. This repository therefore
+  calls them EFS1/EFS2 fields unless the primary metadata is explicit.
+- The 32 manual-ROI judgement records are archived, but their pixel coordinates
+  were not preserved; the record-level totals are auditable, not regenerable.
 
 ## Repository layout
 
+```text
+matlab/                  MATLAB pipeline and entry point
+python/                  Python analyses, figure code, and tests
+results/                 cached/generated Python outputs and provenance manifest
+legacy_matlab_outputs/   archived manuscript-lineage CSV/JSON artifacts
+figures/                 publication and generated figures
+AUDIT_RECONCILIATION.md  detailed lineage reconciliation
+VALIDATION_REPORT.md     clean-run commands and observed outputs
 ```
-matlab/                  MATLAB analysis pipeline (EFS1/brittle/calibration/FSS/Cb)
-python/                  Python pipeline (EFS2 transfer, confusion matrix) + tests
-results/                 cached Python-lineage JSON outputs + provenance_manifest.csv
-legacy_matlab_outputs/   archived MATLAB-lineage CSV outputs (manuscript source)
-figures/                 generated figures
-AUDIT_RECONCILIATION.md  full provenance audit
-```
 
-## License
-MIT. See `LICENSE`.
+## Release integrity
 
-## Citation
-- Peters, C.A., Kim, J.J., 2020. Eagle Ford Shale: Synchrotron-Based Element and Mineral Maps [dataset]. Digital Rocks Portal. https://doi.org/10.17612/T3A6-6356
-- Kim, J.J., et al., 2021. SMART mineral mapping. Computers & Geosciences 156, 104898. https://doi.org/10.1016/j.cageo.2021.104898
-- Kim, J.J., et al., 2022. Quantification of mineral reactivity using machine learning interpretation of micro-XRF data. Applied Geochemistry 136, 105162. https://doi.org/10.1016/j.apgeochem.2021.105162
+The existing Zenodo v1.0.1 archive remains frozen at
+<https://doi.org/10.5281/zenodo.20258217>. This repair does not alter existing
+tags or the archived release.
 
-Zenodo (code v1.0.1): https://doi.org/10.5281/zenodo.20258217
+## License and citation
 
-## Contact
-Islam Salem — g202423800@kfupm.edu.sa
-Department of Petroleum Engineering, CPG, KFUPM, Dhahran 31261, Saudi Arabia
+MIT; see `LICENSE`.
+
+- Peters, C.A., Kim, J.J., 2020. *Eagle Ford Shale: Synchrotron-Based Element
+  and Mineral Maps* [dataset]. Digital Rocks Portal.
+  <https://doi.org/10.17612/T3A6-6356>
+- Kim, J.J., et al., 2021. SMART mineral mapping. *Computers & Geosciences* 156,
+  104898. <https://doi.org/10.1016/j.cageo.2021.104898>
+- Kim, J.J., et al., 2022. Quantification of mineral reactivity using machine
+  learning interpretation of micro-XRF data. *Applied Geochemistry* 136,
+  105162. <https://doi.org/10.1016/j.apgeochem.2021.105162>
+
+Contact: Islam Salem, Department of Petroleum Engineering, CPG, KFUPM —
+g202423800@kfupm.edu.sa

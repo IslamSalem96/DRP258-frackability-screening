@@ -13,13 +13,7 @@ insensitive to the dominant quartz-calcite identity error.
 Run:  python test_bical_invariance.py   (or: pytest test_bical_invariance.py)
 """
 import numpy as np
-
-
-def bical(quartz, calcite, clay, om):
-    """Calibrated brittleness index. Quartz+Calcite are 'brittle' minerals."""
-    num = quartz + calcite
-    den = quartz + calcite + clay + om
-    return np.divide(num, den, out=np.zeros_like(num, dtype=float), where=den > 0)
+from brittleness import brittle_membership, compute_bical
 
 
 def test_bical_invariant_to_quartz_calcite_swap():
@@ -30,9 +24,9 @@ def test_bical_invariant_to_quartz_calcite_swap():
     clay = rng.random(n)
     om = rng.random(n)
 
-    original = bical(quartz, calcite, clay, om)
+    original = compute_bical(quartz, calcite, clay, om)
     # Swap quartz <-> calcite for every pixel
-    swapped = bical(calcite, quartz, clay, om)
+    swapped = compute_bical(calcite, quartz, clay, om)
 
     assert np.allclose(original, swapped), "BIcal changed under Q<->C swap!"
     print("PASS: BIcal is invariant to quartz<->calcite exchange (max abs diff = "
@@ -43,21 +37,29 @@ def test_brittle_group_invariant_to_swap():
     """Brittle-group label (brittle vs non-brittle) is also swap-invariant."""
     rng = np.random.default_rng(1)
     n = 10000
-    # 3-class labels: 0=quartz, 1=calcite, 2=pyrite. Brittle group = {quartz, calcite}.
-    labels = rng.integers(0, 3, n)
-    brittle = np.isin(labels, [0, 1]).astype(int)
+    # Production encoding: 1=quartz, 2=calcite, 3=pyrite.
+    labels = rng.integers(1, 4, n)
+    brittle = brittle_membership(labels)
     # Swap all quartz<->calcite
     swapped_labels = labels.copy()
-    swapped_labels[labels == 0] = 1
-    swapped_labels[labels == 1] = 0
-    brittle_swapped = np.isin(swapped_labels, [0, 1]).astype(int)
+    swapped_labels[labels == 1] = 2
+    swapped_labels[labels == 2] = 1
+    brittle_swapped = brittle_membership(swapped_labels)
     assert np.array_equal(brittle, brittle_swapped)
     print("PASS: brittle-group membership is invariant to quartz<->calcite exchange")
+
+
+def test_bical_zero_denominator_is_safe():
+    result = compute_bical(np.zeros(3), np.zeros(3), np.zeros(3), np.zeros(3))
+    assert np.array_equal(result, np.zeros(3))
+    assert np.isfinite(result).all()
+    print("PASS: zero-denominator BIcal locations return finite zeros")
 
 
 if __name__ == "__main__":
     test_bical_invariant_to_quartz_calcite_swap()
     test_brittle_group_invariant_to_swap()
+    test_bical_zero_denominator_is_safe()
     print("\nAll invariance tests passed.")
     print("Interpretation: preserved brittle F1 / BIcal under transfer reflects")
     print("structural metric insensitivity, NOT demonstrated classifier robustness.")

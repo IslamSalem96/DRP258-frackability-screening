@@ -14,13 +14,20 @@ from sklearn.ensemble import BaggingClassifier
 from sklearn.tree import DecisionTreeClassifier
 from scipy.ndimage import uniform_filter
 import os, time, warnings
+from pathlib import Path
+
+from brittleness import compute_bical
+
 warnings.filterwarnings("ignore")
 
-os.makedirs(os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")), exist_ok=True)
-OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT = Path(os.environ.get("DRP258_OUT", REPO_ROOT / "results"))
+FIGURES = Path(os.environ.get("DRP258_FIGURES", REPO_ROOT / "figures"))
+OUT.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.size': 9, 'font.family': 'serif'})
 
-DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
+DRP = Path(os.environ.get("DRP258_DATA", REPO_ROOT / "data" / "DRP-258"))
 
 # --- SMART network helper ---
 def load_smart(p):
@@ -112,22 +119,45 @@ pred2, pr2 = predict_grid(F2, v2, clf)
 conf1 = pr1.max(axis=2)
 conf2 = pr2.max(axis=2)
 
-# BIcal proxy: Bg / (Bg + Claycal + OMcal), with Claycal from K proxy, OMcal from S proxy
-def bical_map(pr, eg, valid):
-    # pr: (H,W,3) prob for [Q=cls1, C=cls2, Py=cls3]; pyrite=col2
-    q = pr[:,:,0]; c = pr[:,:,1]
-    Bg = q + c
-    # Claycal ~ K (channel 3), OMcal ~ S (channel 5), normalized
+# Python sensitivity proxy: Clay_cal from K and OM_cal from S. These are not
+# the archived MATLAB calibration factors used for the manuscript FSS values.
+def calibrated_maps(pr, eg, valid):
+    # pr: (H,W,3), canonical order [Q=class 1, C=class 2, Py=class 3]
+    q = pr[:, :, 0]
+    c = pr[:, :, 1]
+    brittle_prob = q + c
     K = pscale(eg[3], valid)
     S = pscale(eg[5], valid)
     clay_cal = 0.5*K
     om_cal = 0.3*S
-    bical = Bg / (Bg + clay_cal + om_cal + 1e-9)
+    bical = compute_bical(q, c, clay_cal, om_cal)
     bical[~valid] = np.nan
-    return bical
+    return brittle_prob, clay_cal, om_cal, bical
 
-bical1 = bical_map(pr1, eg1, v1)
-bical2 = bical_map(pr2, eg2, v2)
+brittle1, clay1, om1, bical1 = calibrated_maps(pr1, eg1, v1)
+brittle2, clay2, om2, bical2 = calibrated_maps(pr2, eg2, v2)
+
+# Persist the complete prediction maps consumed by 05_fss_monte_carlo.py.
+# The files are generated artifacts and are ignored by git.
+np.savez_compressed(
+    OUT / "efs1_arrays.npz",
+    brittle_prob=brittle1,
+    confidence=conf1,
+    bical=bical1,
+    valid=v1,
+    clay_cal=clay1,
+    om_cal=om1,
+)
+np.savez_compressed(
+    OUT / "efs2_arrays.npz",
+    brittle_prob=brittle2,
+    confidence=conf2,
+    bical=bical2,
+    valid=v2,
+    clay_cal=clay2,
+    om_cal=om2,
+)
+print(f"Wrote prediction arrays to {OUT}")
 
 print("Rendering maps...")
 
@@ -164,7 +194,7 @@ for ax, (name, data, cmap) in zip(axes.ravel(), panels):
         cb.ax.tick_params(labelsize=7)
 plt.suptitle('EFS1 spatial maps (251 × 251 pixels): elemental channels, SMART reference labels,\nML prediction, and calibrated brittleness proxy', fontsize=11, y=0.995)
 plt.tight_layout()
-plt.savefig(f"{OUT}/figure_EFS1_panels.png", dpi=180, bbox_inches='tight')
+plt.savefig(FIGURES / "figure_EFS1_panels.png", dpi=180, bbox_inches='tight')
 plt.close()
 print("Wrote figure_EFS1_panels.png")
 
@@ -199,7 +229,7 @@ for ax, (name, data, cmap) in zip(axes, panels):
     cb.ax.tick_params(labelsize=7)
 plt.suptitle('EFS2 spatial maps (501 × 1752 pixels): SMART labels are carbonate-rich;\nstrict-transfer ML prediction over-classifies calcite as quartz', fontsize=11, y=0.998)
 plt.tight_layout()
-plt.savefig(f"{OUT}/figure_EFS2_panels.png", dpi=180, bbox_inches='tight')
+plt.savefig(FIGURES / "figure_EFS2_panels.png", dpi=180, bbox_inches='tight')
 plt.close()
 print("Wrote figure_EFS2_panels.png")
 
@@ -225,7 +255,7 @@ ax.set_title('EFS2 — SMART labels (carbonate-rich)', fontsize=10); ax.set_xtic
 ax = fig.add_subplot(gs[1, 0])
 d = np.where(v1, pred1.astype(float), 0)
 ax.imshow(d, cmap=ListedColormap(['white','#e1c16e','#5c8aa8','#d96b6b']), vmin=0, vmax=3, interpolation='nearest')
-ax.set_title('EFS1 — ML prediction (within-sample CV)', fontsize=10); ax.set_xticks([]); ax.set_yticks([])
+ax.set_title('EFS1 — full-model prediction (visualization only)', fontsize=10); ax.set_xticks([]); ax.set_yticks([])
 
 # EFS2 ML
 ax = fig.add_subplot(gs[1, 1])
@@ -239,7 +269,7 @@ legend = [Patch(facecolor='#e1c16e', edgecolor='gray', label='Quartz'),
           Patch(facecolor='#5c8aa8', edgecolor='gray', label='Calcite'),
           Patch(facecolor='#d96b6b', edgecolor='gray', label='Pyrite')]
 fig.legend(handles=legend, loc='lower center', ncol=3, fontsize=10, frameon=False, bbox_to_anchor=(0.5, -0.02))
-plt.savefig(f"{OUT}/figure_EFS1_EFS2_comparison.png", dpi=180, bbox_inches='tight')
+plt.savefig(FIGURES / "figure_EFS1_EFS2_comparison.png", dpi=180, bbox_inches='tight')
 plt.close()
 print("Wrote figure_EFS1_EFS2_comparison.png")
 

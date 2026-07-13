@@ -18,13 +18,17 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import f1_score, confusion_matrix, accuracy_score
 from scipy.ndimage import uniform_filter
 import warnings
+from pathlib import Path
 warnings.filterwarnings("ignore")
 
-OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
-os.makedirs(OUT, exist_ok=True)
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT = Path(os.environ.get("DRP258_OUT", REPO_ROOT / "results"))
+FIGURES = Path(os.environ.get("DRP258_FIGURES", REPO_ROOT / "figures"))
+OUT.mkdir(parents=True, exist_ok=True)
+FIGURES.mkdir(parents=True, exist_ok=True)
 
 # Re-load helpers & data (same as part1)
-DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
+DRP = Path(os.environ.get("DRP258_DATA", REPO_ROOT / "data" / "DRP-258"))
 
 def load_smart_network(p):
     mat = sio.loadmat(p, simplify_cells=True)
@@ -172,7 +176,14 @@ for clf_name in ['bagged', 'histgb']:
     }
     predictions[clf_name] = (y_pred, y_test_eval)
 
-with open(f"{OUT}/transfer_results.json", "w") as f:
+results["_metadata"] = {
+    "training_population": "class-balanced EFS1 subset, max 25,000 pixels per class",
+    "evaluation_population": "random 200,000-pixel EFS2 subset without class balancing",
+    "random_seed": 519,
+    "models_retrained_in_this_script": True,
+}
+
+with open(OUT / "transfer_results.json", "w") as f:
     json.dump(results, f, indent=2)
 
 # ============ CONFUSION MATRIX FIGURE ============
@@ -196,9 +207,9 @@ for ax, clf_name, title in [(axes[0], 'bagged', 'Bagged trees (manuscript)'),
     plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 plt.suptitle('EFS1 -> EFS2 strict transfer: normalized confusion matrices', fontsize=12)
 plt.tight_layout()
-plt.savefig(f"{OUT}/figure_confusion_matrix_efs1_to_efs2.png", dpi=200, bbox_inches='tight')
-plt.savefig(f"{OUT}/figure_confusion_matrix_efs1_to_efs2.pdf", bbox_inches='tight')
-print(f"  Saved confusion matrix to {OUT}/figure_confusion_matrix_efs1_to_efs2.png/pdf")
+plt.savefig(FIGURES / "figure_confusion_matrix_efs1_to_efs2.png", dpi=200, bbox_inches='tight')
+plt.savefig(FIGURES / "figure_confusion_matrix_efs1_to_efs2.pdf", bbox_inches='tight')
+print(f"  Saved confusion matrix to {FIGURES}/figure_confusion_matrix_efs1_to_efs2.png/pdf")
 
 # ============ TOTAL RUNTIME / MEMORY ============
 total_time = time.time() - t_total_start
@@ -225,7 +236,7 @@ try:
 except Exception:
     pass
 
-with open(f"{OUT}/runtime_summary.json", "w") as f:
+with open(OUT / "runtime_summary.json", "w") as f:
     json.dump({
         'total_time_s': float(total_time),
         'peak_memory_mb': float(mem_mb),

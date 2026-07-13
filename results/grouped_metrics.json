@@ -1,0 +1,20 @@
+{
+  "bagged": {
+    "prevalence_brittle": 0.983515,
+    "model_brittle_f1": 0.9979081201583924,
+    "all_brittle_baseline_f1": 0.9916889965540971,
+    "balanced_accuracy": 0.970772332646782,
+    "mcc": 0.883286558373519,
+    "sensitivity": 0.9967463638073644,
+    "specificity": 0.9447983014861996
+  },
+  "histgb": {
+    "prevalence_brittle": 0.983515,
+    "model_brittle_f1": 0.9983062916433547,
+    "all_brittle_baseline_f1": 0.9916889965540971,
+    "balanced_accuracy": 0.962520424909825,
+    "mcc": 0.9004281771165824,
+    "sensitivity": 0.997834298409277,
+    "specificity": 0.9272065514103731
+  }
+}

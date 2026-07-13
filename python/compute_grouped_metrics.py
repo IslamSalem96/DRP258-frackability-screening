@@ -8,14 +8,14 @@ Computes, from the raw confusion matrix in transfer_results.json:
   - model brittle-group F1
   - balanced accuracy, MCC, sensitivity, specificity
 
-These honestly characterise the brittle/non-brittle grouped evaluation, which
-is dominated by ~98% brittle prevalence. Reference numbers from an independent
-run were: all-brittle F1 ~0.9917, balanced accuracy ~0.9708, MCC ~0.8833.
+These characterise the brittle/non-brittle grouped evaluation under strong
+class imbalance and make the trivial all-brittle comparison explicit.
 
 Run:  python compute_grouped_metrics.py   (expects transfer_results.json alongside)
 """
 import json
 import numpy as np
+from pathlib import Path
 
 
 def grouped_metrics_from_cm(cm_raw):
@@ -66,16 +66,27 @@ def grouped_metrics_from_cm(cm_raw):
 
 
 if __name__ == "__main__":
+    repo_root = Path(__file__).resolve().parent.parent
+    results_dir = Path(os.environ.get("DRP258_OUT", repo_root / "results"))
+    transfer_path = results_dir / "transfer_results.json"
     try:
-        tr = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"results","transfer_results.json")))
+        with transfer_path.open(encoding="utf-8") as handle:
+            tr = json.load(handle)
     except FileNotFoundError:
-        raise SystemExit("Place this script next to transfer_results.json and rerun.")
+        raise SystemExit(f"Missing {transfer_path}; run 02_transfer_confusion.py first.")
 
+    output = {}
     for model in ("bagged", "histgb"):
         cm_raw = tr[model]["cm_raw"]
         m = grouped_metrics_from_cm(cm_raw)
+        output[model] = m
         print(f"\n=== EFS2 strict transfer, {model} ===")
         for k, v in m.items():
             print(f"  {k:26s}: {v:.4f}")
         gap = m["model_brittle_f1"] - m["all_brittle_baseline_f1"]
         print(f"  --> model beats trivial baseline by only {gap:+.4f} in F1")
+
+    output_path = results_dir / "grouped_metrics.json"
+    with output_path.open("w", encoding="utf-8") as handle:
+        json.dump(output, handle, indent=2)
+    print(f"\nWrote {output_path}")

@@ -1,9 +1,9 @@
 """
-DRP-258 Eagle Ford frackability screening pipeline (Python reimplementation)
-Reproduces validation numbers and adds:
-  - XGBoost alternative-classifier baseline
-  - EFS1->EFS2 confusion matrices
-  - Runtime/memory measurements
+DRP-258 EFS1 spatial-block validation (Python reimplementation).
+
+This is the Python analysis lineage. Its EFS1 macro-F1 differs from the
+archived MATLAB-era value reported in the submitted manuscript; both values
+and their provenance are documented in the repository README.
 """
 import scipy.io as sio
 import numpy as np
@@ -17,10 +17,12 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import f1_score, confusion_matrix, accuracy_score
 from scipy.ndimage import uniform_filter
 import warnings
+from pathlib import Path
 warnings.filterwarnings("ignore")
 
-OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
-os.makedirs(OUT, exist_ok=True)
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT = Path(os.environ.get("DRP258_OUT", REPO_ROOT / "results"))
+OUT.mkdir(parents=True, exist_ok=True)
 
 # ============================================================
 # 1. SMART network (extracted from net_new_EFS_v7)
@@ -52,17 +54,12 @@ def apply_smart(X_raw, w):
 # ============================================================
 # 2. Load data and reconstruct map images
 # ============================================================
-DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
+DRP = Path(os.environ.get("DRP258_DATA", REPO_ROOT / "data" / "DRP-258"))
 
 print("Loading EFS1 input...")
 mat_e1 = sio.loadmat(f"{DRP}/Eagle Ford Shale 1 ('EFS1')/EFS1: Raw coupled µXRF-µXRD data/EFS1: Mineral Maps from SMART Mineral Mapper/Data_EFS1_input.mat",
                     simplify_cells=True)
 compiled_e1 = mat_e1['compiled_EFS_short']  # (10, 63001)
-
-print("Loading EFS2 input...")
-mat_e2 = sio.loadmat(f"{DRP}/Eagle Ford Shale 2: ('EFS2')/EFS2: Raw µXRF data/EFS2: Mineral Maps from SMART Mineral Mapper/Data_EFS2_input.mat",
-                    simplify_cells=True)
-compiled_e2 = mat_e2['compiled_long_EFS']  # (10, ~877k)
 
 print("Loading SMART network...")
 w = load_smart_network(f"{DRP}/Eagle Ford Shale 1 ('EFS1')/EFS1: Raw coupled µXRF-µXRD data/EFS1: Mineral Maps from SMART Mineral Mapper/Data_EFS1_trained_network.mat")
@@ -93,11 +90,6 @@ t0 = time.time()
 elem_e1, smart_e1, valid_e1, (nx1, ny1) = make_image_grids(compiled_e1, w)
 print(f"  Time: {time.time()-t0:.1f}s")
 
-print("\nBuilding EFS2 image grids...")
-t0 = time.time()
-elem_e2, smart_e2, valid_e2, (nx2, ny2) = make_image_grids(compiled_e2, w)
-print(f"  Time: {time.time()-t0:.1f}s")
-
 # Elements order in compiled: rows 2-9 are [As, Ca, Fe, K, Mn, S, Sr, Ti] (need to verify)
 # Per the original script comment: "rows 3-10 contain normalized intensities from 8 selected elements"
 # Common DRP-258 element order: As, Ca, Fe, K, Mn, S, Sr, Ti (alphabetic by symbol)
@@ -125,14 +117,13 @@ def make_labels(smart_grid, valid_mask, conf_threshold=0.3):
 
 print("\nGenerating SMART labels...")
 labels_e1 = make_labels(smart_e1, valid_e1, conf_threshold=0.3)
-labels_e2 = make_labels(smart_e2, valid_e2, conf_threshold=0.3)
-for name, lab, valid in [('EFS1', labels_e1, valid_e1), ('EFS2', labels_e2, valid_e2)]:
-    vmask = (lab > 0)
-    n_q = int((lab==1).sum())
-    n_c = int((lab==2).sum())
-    n_py = int((lab==3).sum())
-    n_tot = vmask.sum()
-    print(f"  {name}: total labeled = {n_tot}, Q={n_q} ({100*n_q/n_tot:.1f}%), C={n_c} ({100*n_c/n_tot:.1f}%), Py={n_py} ({100*n_py/n_tot:.1f}%)")
+vmask = labels_e1 > 0
+n_q = int((labels_e1 == 1).sum())
+n_c = int((labels_e1 == 2).sum())
+n_py = int((labels_e1 == 3).sum())
+n_tot = int(vmask.sum())
+print(f"  EFS1: total labeled = {n_tot}, Q={n_q} ({100*n_q/n_tot:.1f}%), "
+      f"C={n_c} ({100*n_c/n_tot:.1f}%), Py={n_py} ({100*n_py/n_tot:.1f}%)")
 
 # ============================================================
 # 4. Feature engineering: 8 elemental + 8 local texture features
@@ -176,11 +167,10 @@ def build_features(elem_grid, valid):
 print("\nBuilding features...")
 t0 = time.time()
 F_e1 = build_features(elem_e1, valid_e1)
-F_e2 = build_features(elem_e2, valid_e2)
-print(f"  EFS1 features: {F_e1.shape}, EFS2 features: {F_e2.shape}, time={time.time()-t0:.1f}s")
+print(f"  EFS1 features: {F_e1.shape}, time={time.time()-t0:.1f}s")
 
 # ============================================================
-# 5. Spatial-block CV on EFS1 with bagged trees and XGBoost
+# 5. Spatial-block CV on EFS1 with bagged trees and HistGB
 # ============================================================
 def block_fold_assignment(valid_mask, n_blocks=6, n_folds=4, seed=42):
     """Assign each valid pixel to one of n_folds folds based on its spatial block."""
@@ -299,7 +289,7 @@ for clf_name in ['bagged', 'histgb']:
     print(f"    Train time: {agg[clf_name]['train_time']:.1f}s, Pred time: {agg[clf_name]['pred_time']:.1f}s")
 
 # Save EFS1 CV results
-with open(f"{OUT}/efs1_cv_results.json", "w") as f:
+with open(OUT / "efs1_cv_results.json", "w") as f:
     json.dump({
         'per_fold': all_results,
         'mean': {k: {kk: float(vv) for kk, vv in v.items()} for k, v in agg.items()}
