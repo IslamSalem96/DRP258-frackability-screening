@@ -1,0 +1,14 @@
+claim,location,reported_value,lineage,dataset,eval_population,sampling,seed,source_script,source_output,computed_or_hardcoded,regenerated_value,status
+EFS1 macro-F1,Abstract/Table2,0.922,MATLAB,EFS1,spatial-block CV,4-fold,NA,03_make_figures.py:28,none,hardcoded,0.9807,contradicted_by_repo
+EFS1 brittle F1,Table2,0.995,MATLAB,EFS1,spatial-block CV,4-fold,NA,efs1_cv_results.json,efs1_cv_results.json,computed,0.9994,approx_reproduced
+EFS2 transfer macro-F1,Abstract/Table2,0.715,Python,EFS2,200k random subset,random,519,02_transfer_confusion.py,transfer_results.json,computed,0.7152,exactly_reproduced
+EFS2 transfer brittle F1,Abstract/Table2,0.993,mixed,EFS2,200k random subset,random,519,02_transfer_confusion.py,transfer_results.json,computed,0.9979,mismatch_MS_vs_repo
+EFS2 BIcal correlation,Table2,0.970,MATLAB,EFS2,full field,NA,NA,none,MATLAB CSV,historical,NA,historical_only
+Calibration macro-F1 0pct,Table3,0.651,MATLAB,EFS2,spatial-block,4-repeat,NA,03_make_figures.py:69,none,hardcoded,NA,hardcoded
+Calibration macro-F1 10pct,Table3,0.808,MATLAB,EFS2,spatial-block,4-repeat,NA,03_make_figures.py:69,none,hardcoded,NA,hardcoded
+Calcite-Quartz off-diagonal,Abstract/Fig5,0.550,Python,EFS2,200k random subset,random,519,02_transfer_confusion.py,transfer_results.json,computed,0.5503,exactly_reproduced
+FSS median EFS1,Table5,42.5,MATLAB,EFS1,brittle mask,MonteCarlo,NA,05_fss_monte_carlo.py,fss_cb_results.json,computed_or_hardcoded,42.46,approx_reproduced
+FSS median EFS2,Table5,48.7,MATLAB,EFS2,brittle mask,MonteCarlo,NA,05_fss_monte_carlo.py,fss_cb_results.json,computed_or_hardcoded,48.68,approx_reproduced
+Cb EFS1,Table5,0.681,mixed,EFS1,brittle mask,connected-comp,NA,05_fss_monte_carlo.py,fss_cb_results.json,computed,0.681,approx_reproduced
+Cb EFS2,Table5,0.821,mixed,EFS2,brittle mask,connected-comp,NA,05_fss_monte_carlo.py,fss_cb_results.json,computed,0.821,approx_reproduced
+ROI totals,Sec3.7,8/14/10/0,MATLAB,EFS1,32 manual ROIs,manual,NA,none,none,historical,NA,historical_only_not_reproducible

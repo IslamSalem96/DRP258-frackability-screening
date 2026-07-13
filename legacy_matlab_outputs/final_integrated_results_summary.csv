@@ -1,0 +1,9 @@
+EvidenceLayer,KeyValue,Interpretation
+Core claim,"Mineralogy-based screening","Workflow supports screening, not direct fracture propagation prediction."
+EFS1 validation,"EFS1 Correlation = 0.983","Strong BIcal agreement in spatial validation."
+EFS2 transfer,"EFS2 Correlation = 0.970","BIcal remains robust despite species-level domain shift."
+Brittle-group robustness,"EFS1 F1 0.995, IoU 0.990; EFS2 F1 0.993, IoU 0.987","Brittle grouping is more stable than exact quartz/calcite naming."
+Domain adaptation,"Macro-F1 improves from 0.651 at 0% to 0.808 at 10% EFS2 calibration","Limited EFS2 calibration improves quartz/calcite recovery."
+FSS class,"EFS1 median 42.5 (P10-P90 34.3-52.0); EFS2 median 48.7 (P10-P90 39.7-59.7)","FSS uncertainty supports moderate screening classification."
+Manual audit,"8 reliable, 14 mixed, 10 ambiguous, 0 possible mismatch ROIs","High-confidence regions are mostly reliable; mixed/ambiguous ROIs flag boundaries/proxy phases."
+3D extension,"interior fracture/void 0.359%; largest component 20.7% of fracture voxels; 111 components","Wolfcamp XCT shows true 3D connectivity analysis extension."

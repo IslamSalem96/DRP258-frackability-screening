@@ -1,3 +1,4 @@
+import os
 """
 Part 2 of the DRP-258 pipeline.
 Computes:
@@ -19,11 +20,11 @@ from scipy.ndimage import uniform_filter
 import warnings
 warnings.filterwarnings("ignore")
 
-OUT = "/home/claude/drp258/results"
+OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
 os.makedirs(OUT, exist_ok=True)
 
 # Re-load helpers & data (same as part1)
-DRP = "/home/claude/drp258/DRP-258"
+DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
 
 def load_smart_network(p):
     mat = sio.loadmat(p, simplify_cells=True)

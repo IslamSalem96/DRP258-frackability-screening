@@ -19,7 +19,7 @@ from scipy.ndimage import uniform_filter
 import warnings
 warnings.filterwarnings("ignore")
 
-OUT = "/home/claude/drp258/results"
+OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
 os.makedirs(OUT, exist_ok=True)
 
 # ============================================================
@@ -52,7 +52,7 @@ def apply_smart(X_raw, w):
 # ============================================================
 # 2. Load data and reconstruct map images
 # ============================================================
-DRP = "/home/claude/drp258/DRP-258"
+DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
 
 print("Loading EFS1 input...")
 mat_e1 = sio.loadmat(f"{DRP}/Eagle Ford Shale 1 ('EFS1')/EFS1: Raw coupled µXRF-µXRD data/EFS1: Mineral Maps from SMART Mineral Mapper/Data_EFS1_input.mat",

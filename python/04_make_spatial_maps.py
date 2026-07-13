@@ -16,10 +16,11 @@ from scipy.ndimage import uniform_filter
 import os, time, warnings
 warnings.filterwarnings("ignore")
 
-OUT = "/home/claude/drp258/results"
+os.makedirs(os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")), exist_ok=True)
+OUT = os.environ.get("DRP258_OUT", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
 plt.rcParams.update({'font.size': 9, 'font.family': 'serif'})
 
-DRP = "/home/claude/drp258/DRP-258"
+DRP = os.environ.get("DRP258_DATA", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "DRP-258"))
 
 # --- SMART network helper ---
 def load_smart(p):
