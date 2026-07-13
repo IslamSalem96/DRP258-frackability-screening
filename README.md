@@ -89,10 +89,13 @@ the manuscript's MATLAB-lineage numbers.
 - **Figures read values from output files**, not from hardcoded literals. `03_make_figures.py`
   loads MATLAB-lineage numbers from `legacy_matlab_outputs/*.csv` and Python-lineage
   numbers from `results/*.json`.
-- **The 32-ROI manual audit** (8 reliable / 14 mixed / 10 ambiguous / 0 mismatch) is a
-  historical reported summary. The 32 underlying ROI records are **not** in this
-  repository and this summary is **not independently reproducible** from the released
-  code. It is retained as a historical result only.
+- **The 32-ROI manual audit** (8 reliable / 14 mixed / 10 ambiguous / 0 mismatch) is
+  documented at the record level in `legacy_matlab_outputs/manual_roi_audit_completed.csv`
+  (32 ROIs, 16 per sample, each with audit label, reasoning summary, and judgment
+  confidence). The totals reproduce the manuscript's 8/14/10/0 exactly. Per-ROI pixel
+  coordinates are not included; the audit is a manual expert judgement, not an
+  algorithmic output, so it is provided as a documented record rather than as
+  regenerable code.
 - **Brittle-group F1 and BIcal are structurally insensitive to quartz↔calcite exchange**
   (`test_bical_invariance.py`). Preserved brittle F1 under transfer therefore reflects
   metric coarseness at ~98% brittle prevalence, not demonstrated classifier robustness.

@@ -64,8 +64,8 @@ The repository as committed contains the Python lineage's code and cached JSON o
 | 8 | FSS script needs missing prediction/confidence arrays | **CONFIRMED** | `05_fss_monte_carlo.py:33-34` requires `.npz` under `results/`; not auto-generated |
 | 9 | 200k EFS2 subset random, not balanced | **CONFIRMED** | `02_transfer_confusion.py:118-119` `rng.choice(len(y_test), 200000, replace=False)` — random |
 | 10 | Cached outputs insufficient to regenerate all figures/tables | **CONFIRMED** | no calibration output file; no ROI table |
-| 11 | No completed 32-ROI audit table | **CONFIRMED** | absent from repo |
-| 12 | ROI totals without underlying 32 coordinates | **CONFIRMED** | only summary 8/14/10/0 exists |
+| 11 | No completed 32-ROI audit table | **DISPROVED** | `manual_roi_audit_completed.csv` (32 records) found in figures package; now added to `legacy_matlab_outputs/` |
+| 12 | ROI totals without underlying records | **PARTIALLY DISPROVED** | 32 ROI records exist (ID, label, reasoning, confidence, sample) and match 8/14/10/0 exactly; per-ROI pixel coordinates are not included, but the audit itself is genuine |
 | 15 | Powder-XRD "mole percent" vs source weight percent | **UNRESOLVED** — needs primary-source check | Fig 9 caption says mole %; XRD Rietveld convention is wt% |
 | 16 | EFS1/EFS2 same specimen vs different | **UNRESOLVED** — needs DRP-258 metadata check | manuscript wording ambiguous |
 
