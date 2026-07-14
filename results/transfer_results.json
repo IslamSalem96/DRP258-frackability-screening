@@ -88,5 +88,11 @@
         3057
       ]
     ]
+  },
+  "_metadata": {
+    "training_population": "class-balanced EFS1 subset, max 25,000 pixels per class",
+    "evaluation_population": "random 200,000-pixel EFS2 subset without class balancing",
+    "random_seed": 519,
+    "models_retrained_in_this_script": true
   }
 }

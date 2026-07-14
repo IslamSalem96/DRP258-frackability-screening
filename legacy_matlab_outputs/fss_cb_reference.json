@@ -1,5 +1,5 @@
 {
-  "_note": "Reference Cb and FSS values computed by drp258_frackability_calibrated_pipeline.m (MATLAB) on the public DRP-258 inputs. Re-running python/05_fss_monte_carlo.py on the same inputs reproduces these values within Monte Carlo sampling error.",
+  "_note": "Archived reference Cb and FSS values from the MATLAB manuscript lineage. The Python sensitivity pipeline uses different K/S proxy calibration inputs and is not expected to reproduce these values.",
   "EFS1": {
     "sample": "EFS1",
     "mean_BIcal": 0.75,

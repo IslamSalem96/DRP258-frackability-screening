@@ -1,0 +1,37 @@
+{
+  "_note": "Python sensitivity analysis using K/S proxy calibration; not the archived MATLAB lineage reported as the manuscript FSS.",
+  "EFS1": {
+    "sample": "EFS1",
+    "mean_BIcal": 0.9162,
+    "Cb": 0.6626,
+    "Cb_largest_pixels": 20657,
+    "Cb_brittle_pixels": 31176,
+    "Cb_n_components": 329,
+    "favorable_BI_thr": 0.9515,
+    "mean_confidence": 0.978,
+    "Tf": 0.9699,
+    "FSS_median": 57.56,
+    "FSS_P10": 47.01,
+    "FSS_P90": 70.59,
+    "P_low": 0.001,
+    "P_moderate": 0.7773,
+    "P_favourable": 0.2217
+  },
+  "EFS2": {
+    "sample": "EFS2",
+    "mean_BIcal": 0.8964,
+    "Cb": 0.8407,
+    "Cb_largest_pixels": 361671,
+    "Cb_brittle_pixels": 430223,
+    "Cb_n_components": 8542,
+    "favorable_BI_thr": 0.9258,
+    "mean_confidence": 0.9742,
+    "Tf": 0.9612,
+    "FSS_median": 70.54,
+    "FSS_P10": 57.61,
+    "FSS_P90": 86.5,
+    "P_low": 0.0,
+    "P_moderate": 0.293,
+    "P_favourable": 0.707
+  }
+}

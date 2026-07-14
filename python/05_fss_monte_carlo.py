@@ -1,7 +1,7 @@
 """
 05_fss_monte_carlo.py
 
-Computes:
+Computes an explicitly labelled Python sensitivity analysis:
   - Brittle-fabric connectivity index Cb (matching drp258_frackability_calibrated_pipeline.m)
   - Frackability Screening Score (FSS) by Monte Carlo propagation
 
@@ -21,17 +21,21 @@ FSS:
     Tf  = clamp(1 - 0.35*mean(Clay_cal) - 0.20*mean(OM_cal) - 0.10*mean(U), 0.45, 1.0)
 
 Uncertainty propagation: 3000-iteration Monte Carlo with lognormal multiplicative
-factors on BIcal, Cb, confidence, and Tf (sigma = 0.08), matching the manuscript.
+factors on BIcal, Cb, confidence, and Tf (sigma = 0.08).
+
+Important: the upstream Python maps use simple K and S proxies for Clay_cal and
+OM_cal. They do not reproduce the archived MATLAB calibration lineage used for
+the manuscript's reported FSS values. Accordingly, this script writes outputs
+with a ``python_`` prefix and must be interpreted as a sensitivity analysis.
 
 Outputs:
-    results/fss_cb_results.json     Cb and FSS summary per sample
-    results/fss_monte_carlo.png     FSS Monte Carlo histograms
+    results/python_fss_cb_results.json     Cb and FSS summary per field
+    figures/python_fss_monte_carlo.png     FSS Monte Carlo histograms
 
 Usage:
     python python/05_fss_monte_carlo.py
 
-Requires the EFS1/EFS2 predictions produced by 01_train_evaluate.py and
-02_transfer_confusion.py to exist as .npz files under results/.
+Requires the EFS1/EFS2 full-model maps produced by 04_make_spatial_maps.py.
 """
 
 import json
@@ -165,17 +169,17 @@ def summarise_sample(name, brittle_prob, confidence, bical, valid,
 
 def main():
     repo_root = Path(__file__).resolve().parent.parent
-    results = repo_root / "results"
-    results.mkdir(exist_ok=True)
+    results = Path(os.environ.get("DRP258_OUT", repo_root / "results"))
+    figures = Path(os.environ.get("DRP258_FIGURES", repo_root / "figures"))
+    results.mkdir(parents=True, exist_ok=True)
+    figures.mkdir(parents=True, exist_ok=True)
 
     # Load EFS1 + EFS2 prediction arrays from the upstream scripts.
-    # 01_train_evaluate.py writes results/efs1_arrays.npz
-    # 02_transfer_confusion.py writes results/efs2_arrays.npz
+    # 04_make_spatial_maps.py writes both files.
     efs1_npz = results / "efs1_arrays.npz"
     efs2_npz = results / "efs2_arrays.npz"
     if not efs1_npz.exists() or not efs2_npz.exists():
-        print("ERROR: missing prediction arrays. Run 01_train_evaluate.py and "
-              "02_transfer_confusion.py first.")
+        print("ERROR: missing prediction arrays. Run 04_make_spatial_maps.py first.")
         return 1
 
     e1 = np.load(efs1_npz)
@@ -199,10 +203,19 @@ def main():
     out = {k: v for k, v in s1.items() if k != "_fss_samples"}, \
           {k: v for k, v in s2.items() if k != "_fss_samples"}
 
-    with open(results / "fss_cb_results.json", "w") as f:
-        json.dump({"EFS1": out[0], "EFS2": out[1]}, f, indent=2)
-    print(f"Wrote {results/'fss_cb_results.json'}")
-    print(json.dumps({"EFS1": out[0], "EFS2": out[1]}, indent=2))
+    payload = {
+        "_note": (
+            "Python sensitivity analysis using K/S proxy calibration; not the "
+            "archived MATLAB lineage reported as the manuscript FSS."
+        ),
+        "EFS1": out[0],
+        "EFS2": out[1],
+    }
+    output_json = results / "python_fss_cb_results.json"
+    with open(output_json, "w") as f:
+        json.dump(payload, f, indent=2)
+    print(f"Wrote {output_json}")
+    print(json.dumps(payload, indent=2))
 
     # Plot Monte Carlo histograms
     fig, ax = plt.subplots(figsize=(7.0, 4.0), constrained_layout=True)
@@ -214,8 +227,9 @@ def main():
     ax.set_xlabel("Frackability Screening Score")
     ax.set_ylabel("Monte Carlo count (3000 iters)")
     ax.legend(frameon=False)
-    fig.savefig(results / "fss_monte_carlo.png", dpi=200)
-    print(f"Wrote {results/'fss_monte_carlo.png'}")
+    output_figure = figures / "python_fss_monte_carlo.png"
+    fig.savefig(output_figure, dpi=200)
+    print(f"Wrote {output_figure}")
 
     return 0
 

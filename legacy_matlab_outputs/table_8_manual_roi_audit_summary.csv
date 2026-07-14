@@ -1,0 +1,7 @@
+Sample,Audit_Label,Count
+EFS1,mixed phase,8
+EFS1,reliable,5
+EFS1,ambiguous,3
+EFS2,ambiguous,7
+EFS2,reliable,3
+EFS2,mixed phase,6
