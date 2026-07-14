@@ -1,4 +1,4 @@
-# Validation report — repository repair
+# Validation report — public Python workflow
 
 **Run date:** 14 July 2026
 
@@ -64,7 +64,7 @@ and `(501, 1752)` and the required keys `bical`, `brittle_prob`, `clay_cal`,
 
 ## Python FSS sensitivity (not manuscript lineage)
 
-The repaired step 05 completed and produced medians 57.56 (EFS1) and 70.54
+The validated step 05 completed and produced medians 57.56 (EFS1) and 70.54
 (EFS2). These values intentionally differ from the archived MATLAB manuscript
 values 42.5 and 48.7 because the Python map stage uses non-equivalent K/S proxy
 calibration. The JSON filename and metadata label this distinction explicitly.

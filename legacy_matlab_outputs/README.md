@@ -4,7 +4,7 @@ These CSV/JSON files preserve the result lineage used for the corresponding
 quantities in the submitted manuscript. They are archival artifacts, not
 outputs from the Python scripts.
 
-The MATLAB pipeline was not executed during the July 2026 repository repair.
+The MATLAB pipeline was not executed during the July 2026 repository validation.
 The Python reimplementation differs in model/evaluation details and does not
 reproduce every archived MATLAB value, most visibly EFS1 macro-F1 and the FSS
 summary. `fss_cb_reference.json` is therefore kept here rather than under the

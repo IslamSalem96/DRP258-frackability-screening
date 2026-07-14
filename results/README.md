@@ -8,7 +8,7 @@ lineage. They are not interchangeable with the archived MATLAB results in
 - `transfer_results.json`: Python EFS1-to-EFS2 transfer on the seeded random
   200,000-pixel EFS2 evaluation subset.
 - `runtime_summary.json`: machine-dependent timing from the cached run.
-- `provenance_manifest.csv`: claim-level reconciliation across both lineages.
+- `provenance_manifest.csv`: claim-level provenance across both lineages.
 
 Running the scripts may also create `grouped_metrics.json`,
 `python_fss_cb_results.json`, and large `efs1_arrays.npz` / `efs2_arrays.npz`
